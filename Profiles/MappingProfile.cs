@@ -116,6 +116,12 @@ namespace GYMSystem_Part07.Profiles
             CreateMap<CreateSessionViewModel, Session>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.Trainer, opt => opt.Ignore());
+
+            CreateMap<Session, UpdateSessionViewModel>();
+
+            CreateMap<UpdateSessionViewModel, Session>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Trainer, opt => opt.Ignore());
         }
     }
 }

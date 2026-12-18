@@ -80,5 +80,45 @@ namespace GYMSystem_Part07.Controllers
 
         #endregion
 
+        #region Edit Session
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id, CancellationToken ct = default)
+        {
+            var trainers = await trainerService.GetAllTrainersAsync(ct);
+            ViewBag.Trainers = new SelectList(trainers, "Id", "Name");
+
+            var updateSession = await sessionService.GetSessionToUpdateAsync(id, ct);
+
+            if (updateSession is null)
+            {
+                TempData["ErrorMessage"] = $"Session with ID {id} not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(updateSession);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(int id, UpdateSessionViewModel model, CancellationToken ct = default)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var isUpdated = await sessionService.UpdateSessionAsync(id, model, ct);
+
+            if (!isUpdated)
+            {
+                ModelState.AddModelError(string.Empty, "Failed to update session.");
+                return View(model);
+            }
+            else
+                TempData["SuccessMessage"] = "Session updated successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
+        #endregion
     }
 }

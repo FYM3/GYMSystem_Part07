@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using GYMSystem_Part07.Entites;
+using GYMSystem_Part07.Repositories.Classes;
 using GYMSystem_Part07.Repositories.Interfaces;
 using GYMSystem_Part07.Services.Interfaces;
 using GYMSystem_Part07.ViewModels.Session;
@@ -47,6 +48,27 @@ namespace GYMSystem_Part07.Services.Classes
             var newsession = mapper.Map<Session>(model);
 
             return await sessionRepository.AddAsync(newsession, ct) > 0;
+        }
+
+        public async Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int Id, CancellationToken ct = default)
+        {
+            var session = await sessionRepository.GetByIdWithTrainerAsync(Id, ct);
+
+            var sessionVM = mapper.Map<UpdateSessionViewModel>(session);
+
+            return sessionVM;
+        }
+
+        public async Task<bool> UpdateSessionAsync(int Id, UpdateSessionViewModel model, CancellationToken ct = default)
+        {
+            var seession = await sessionRepository.GetFirstOrDefault(exp => exp.Id == Id, ct);
+
+            if (seession == null)
+                return false;
+
+            mapper.Map(model, seession);
+
+            return await sessionRepository.UpdateAsync(ct) > 0;
         }
     }
 }
