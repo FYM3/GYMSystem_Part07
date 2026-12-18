@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GYMSystem_Part07.Entites;
 using GYMSystem_Part07.Repositories.Interfaces;
 using GYMSystem_Part07.Services.Interfaces;
 using GYMSystem_Part07.ViewModels.Session;
@@ -36,6 +37,16 @@ namespace GYMSystem_Part07.Services.Classes
             sessionVM.TrainerName = session.Trainer?.Name ?? "Unassigned";
 
             return sessionVM;
+        }
+
+        public async Task<bool> AddSessionAsync(CreateSessionViewModel model, CancellationToken ct = default)
+        {
+            if (model.EndDate <= model.StartDate)
+                return false;
+
+            var newsession = mapper.Map<Session>(model);
+
+            return await sessionRepository.AddAsync(newsession, ct) > 0;
         }
     }
 }

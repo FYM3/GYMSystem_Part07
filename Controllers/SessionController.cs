@@ -1,16 +1,20 @@
-﻿using GYMSystem_Part07.Services.Interfaces;
+﻿using GYMSystem_Part07.Services.Classes;
+using GYMSystem_Part07.Services.Interfaces;
 using GYMSystem_Part07.ViewModels.Session;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace GYMSystem_Part07.Controllers
 {
     public class SessionController : Controller
     {
         private readonly ISessionService sessionService;
+        private readonly ITrainerService trainerService;
 
-        public SessionController(ISessionService sessionService)
+        public SessionController(ISessionService sessionService , ITrainerService trainerService)
         {
             this.sessionService = sessionService;
+            this.trainerService = trainerService;
         }
 
 
@@ -44,5 +48,37 @@ namespace GYMSystem_Part07.Controllers
         }
 
         #endregion
+
+        #region Add Session
+
+        [HttpGet]
+        public async Task<IActionResult> Create(CancellationToken ct = default)
+        {
+            var trainers = await trainerService.GetAllTrainersAsync(ct);
+            ViewBag.Trainers = new SelectList(trainers, "Id", "Name");
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateSessionViewModel model, CancellationToken ct = default)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var isAdded = await sessionService.AddSessionAsync(model, ct);
+
+            if (!isAdded)
+            {
+                ModelState.AddModelError(string.Empty, "Failed to add session.");
+                return View(model);
+            }
+            else
+                TempData["SuccessMessage"] = "session added successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        #endregion
+
     }
 }

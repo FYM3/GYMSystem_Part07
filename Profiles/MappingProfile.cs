@@ -112,6 +112,10 @@ namespace GYMSystem_Part07.Profiles
         {
             CreateMap<Session, SessionViewModel>()
                 .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer != null ? src.Trainer.Name : "Unassigned"));
+
+            CreateMap<CreateSessionViewModel, Session>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Trainer, opt => opt.Ignore());
         }
     }
 }

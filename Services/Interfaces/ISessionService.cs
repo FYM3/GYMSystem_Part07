@@ -7,5 +7,6 @@ namespace GYMSystem_Part07.Services.Interfaces
     {
         Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default);
         Task<SessionViewModel?> GetSessionDetailsAsync(int id, CancellationToken ct = default);
+        Task<bool> AddSessionAsync(CreateSessionViewModel model, CancellationToken ct = default);
     }
 }
