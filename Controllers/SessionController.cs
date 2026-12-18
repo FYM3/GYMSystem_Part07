@@ -25,5 +25,24 @@ namespace GYMSystem_Part07.Controllers
         }
 
         #endregion
+
+        #region Session Details
+
+        [HttpGet]
+        public async Task<IActionResult> Details(int id, CancellationToken ct = default)
+        {
+            var SessionDetails = await sessionService.GetSessionDetailsAsync(id, ct);
+
+            if (SessionDetails is null)
+            {
+                TempData["ErrorMessage"] = $"Session with ID {id} not found.";
+                
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(SessionDetails);
+        }
+
+        #endregion
     }
 }

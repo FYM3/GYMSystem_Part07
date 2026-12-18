@@ -110,7 +110,8 @@ namespace GYMSystem_Part07.Profiles
 
         private void SessionMapping()
         {
-            CreateMap<Session, SessionViewModel>();
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.TrainerName, opt => opt.MapFrom(src => src.Trainer != null ? src.Trainer.Name : "Unassigned"));
         }
     }
 }

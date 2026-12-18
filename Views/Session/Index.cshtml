@@ -42,31 +42,34 @@ else
     <div class="session-list" id="sessions-list">
         @foreach (var session in Model)
         {
-            <div class="card-r session-row is-@session.Status.ToLower()" data-status="@session.Status" data-search-item>
+            var statusKey = session.Status?.Trim().ToLowerInvariant() ?? "";
+            var (badgeClass, dotClass) = statusKey switch
+            {
+                "ongoing" => ("badge-ongoing", "dot-ongoing"),
+                "upcoming" => ("badge-upcoming", "dot-upcoming"),
+                "completed" => ("badge-completed", "dot-completed"),
+                _ => ("badge-mute", "dot-mute")
+            };
+
+            <div class="card-r session-row is-@statusKey" data-status="@session.Status" data-search-item>
                 <div class="date-block">
                     <div class="d">@session.StartDate.Day</div>
                     <div class="m">@session.StartDate.ToString("MMM")</div>
                 </div>
                 <div style="min-width:0">
-                    <h3 class="session-title"><a asp-action="Details" asp-route-id="@session.Id" style="color:inherit">@session.Description</a></h3>
+                    <h3 class="session-title">
+                        <a asp-action="Details" asp-route-id="@session.Id" style="color:inherit">@session.Description</a>
+                    </h3>
                     <div class="session-meta">
                         <span><i class="bi bi-clock"></i>@session.TimeRangeDisplay</span>
-                        <span><i class="bi bi-person-badge"></i>@session.TrainerName</span>
+                        <span><i class="bi bi-person-badge"></i>@(string.IsNullOrWhiteSpace(session.TrainerName) ? "Unassigned" : session.TrainerName)</span>
                         <span><i class="bi bi-people"></i>@session.Capacity spots</span>
                     </div>
                 </div>
                 <div class="session-side">
-
-                    @{
-    
-                        var css = session.Status switch
-                        {
-                            "Active" => "badge-ok",
-                            "Upcoming" => "badge-info",
-                            _ => "badge-mute"
-                        };
-                        <span class="badge-r @css">@session.Status</span>
-                    }
+                    <span class="badge-r @badgeClass">
+                        <span class="status-dot @dotClass"></span>@session.Status
+                    </span>
                     <div>
                         <a class="icon-btn" asp-action="Details" asp-route-id="@session.Id" title="View"><i class="bi bi-eye"></i></a>
                         @if (session.Status == "Upcoming")
@@ -80,3 +83,42 @@ else
         }
     </div>
 }
+
+<style>
+    .session-list .badge-r.badge-upcoming {
+        background-color: #eef4ff !important;
+        color: #2563eb !important;
+        border: 1px solid #dbeafe !important;
+    }
+
+    .session-list .badge-r.badge-ongoing {
+        background-color: #fef3d6 !important;
+        color: #b45309 !important;
+        border: 1px solid #f6d58a !important;
+    }
+
+    .session-list .badge-r.badge-completed {
+        background-color: #f1f5f9 !important;
+        color: #64748b !important;
+        border: 1px solid #e2e8f0 !important;
+    }
+
+    .session-list .badge-r.badge-ongoing .status-dot,
+    .session-list .badge-r.badge-ongoing::before {
+        color: #d97706 !important;
+        background-color: #d97706 !important;
+    }
+
+    .session-list .badge-r.badge-upcoming .status-dot {
+        background-color: #2563eb !important;
+    }
+
+    .session-list .badge-r.badge-completed .status-dot {
+        background-color: #64748b !important;
+    }
+
+    .session-row.is-ongoing .date-block {
+        background-color: #fef3d6 !important;
+        color: #b45309 !important;
+    }
+</style>

@@ -24,5 +24,18 @@ namespace GYMSystem_Part07.Services.Classes
 
             return sessionVM;
         }
+
+        public async Task<SessionViewModel?> GetSessionDetailsAsync(int id, CancellationToken ct = default)
+        {
+            var session = await sessionRepository.GetByIdWithTrainerAsync(id, ct);
+
+            if (session is null)
+                return null;
+
+            var sessionVM = mapper.Map<SessionViewModel>(session);
+            sessionVM.TrainerName = session.Trainer?.Name ?? "Unassigned";
+
+            return sessionVM;
+        }
     }
 }
