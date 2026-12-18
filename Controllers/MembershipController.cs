@@ -57,5 +57,23 @@ namespace GYMSystem_Part07.Controllers
         }
 
         #endregion
+
+        #region Cancel Membership
+
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int id, CancellationToken ct = default)
+        {
+            var Membership = await memberShipService.CancelMemberShipAsync(id, ct);
+
+            if (Membership)
+                TempData["SuccessMessage"] = "Membership Canceld.";
+            else
+                TempData["ErrorMessage"] = "Cannot create membership.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
+        #endregion
     }
 }
