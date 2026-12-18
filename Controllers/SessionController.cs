@@ -120,5 +120,37 @@ namespace GYMSystem_Part07.Controllers
 
 
         #endregion
+
+        #region Delete Session
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct = default)
+        {
+            var session = await sessionService.GetSessionDetailsAsync(id, ct);
+
+            if (session is null)
+            {
+                TempData["ErrorMessage"] = $"Session with ID {id} not found.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            return View(session);
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        public async Task<IActionResult> DeleteSession(int Id, CancellationToken ct = default)
+        {
+            var isDeleted = await sessionService.DeleteSessionAsync(Id, ct);
+
+            if (!isDeleted)
+                TempData["ErrorMessage"] = $"Failed to delete session with ID {Id}.";
+            else
+                TempData["SuccessMessage"] = "Session deleted successfully.";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        #endregion
     }
 }

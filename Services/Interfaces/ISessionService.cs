@@ -10,6 +10,6 @@ namespace GYMSystem_Part07.Services.Interfaces
         Task<bool> AddSessionAsync(CreateSessionViewModel model, CancellationToken ct = default);
         Task<UpdateSessionViewModel?> GetSessionToUpdateAsync(int Id, CancellationToken ct = default);
         Task<bool> UpdateSessionAsync(int Id, UpdateSessionViewModel model, CancellationToken ct = default);
-
+        Task<bool> DeleteSessionAsync(int Id, CancellationToken ct = default);
     }
 }

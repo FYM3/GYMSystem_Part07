@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using AutoMapper.Execution;
 using GYMSystem_Part07.Entites;
 using GYMSystem_Part07.Repositories.Classes;
 using GYMSystem_Part07.Repositories.Interfaces;
@@ -69,6 +70,16 @@ namespace GYMSystem_Part07.Services.Classes
             mapper.Map(model, seession);
 
             return await sessionRepository.UpdateAsync(ct) > 0;
+        }
+
+        public async Task<bool> DeleteSessionAsync(int Id, CancellationToken ct = default)
+        {
+            var session = await sessionRepository.GetFirstOrDefault(X => X.Id == Id, ct);
+
+            if (session is null)
+                return false;
+
+            return await sessionRepository.DeleteAsync(session, ct) > 0;
         }
     }
 }
