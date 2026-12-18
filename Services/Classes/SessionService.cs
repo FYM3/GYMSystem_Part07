@@ -1,0 +1,28 @@
+﻿using AutoMapper;
+using GYMSystem_Part07.Repositories.Interfaces;
+using GYMSystem_Part07.Services.Interfaces;
+using GYMSystem_Part07.ViewModels.Session;
+
+namespace GYMSystem_Part07.Services.Classes
+{
+    public class SessionService : ISessionService
+    {
+        private readonly ISessionRepository sessionRepository;
+        private readonly IMapper mapper;
+
+        public SessionService(ISessionRepository sessionRepository, IMapper mapper)
+        {
+            this.sessionRepository = sessionRepository;
+            this.mapper = mapper;
+        }
+
+        public async Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default)
+        {
+            var session = await sessionRepository.GetAllAsync(ct);
+
+            var sessionVM = mapper.Map<IEnumerable<SessionViewModel>>(session);
+
+            return sessionVM;
+        }
+    }
+}

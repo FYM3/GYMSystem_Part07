@@ -3,6 +3,7 @@ using AutoMapper.Execution;
 using GYMSystem_Part07.Entites;
 using GYMSystem_Part07.ViewModels.Member;
 using GYMSystem_Part07.ViewModels.MemberShip;
+using GYMSystem_Part07.ViewModels.Session;
 using GYMSystem_Part07.ViewModels.Trainers;
 using Member = GYMSystem_Part07.Entites.Member;
 
@@ -16,6 +17,7 @@ namespace GYMSystem_Part07.Profiles
             MemberMapping();
             TrainerMapping();
             MemberShipMapping();
+            SessionMapping();
         }
 
         private void MemberMapping()
@@ -104,6 +106,11 @@ namespace GYMSystem_Part07.Profiles
             CreateMap<Member, MemberSelectListViewModel>();
 
             CreateMap<Plan, PlanSelectListViewModel>();
+        }
+
+        private void SessionMapping()
+        {
+            CreateMap<Session, SessionViewModel>();
         }
     }
 }

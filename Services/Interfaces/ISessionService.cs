@@ -1,0 +1,10 @@
+﻿using GYMSystem_Part07.Entites;
+using GYMSystem_Part07.ViewModels.Session;
+
+namespace GYMSystem_Part07.Services.Interfaces
+{
+    public interface ISessionService
+    {
+        Task<IEnumerable<SessionViewModel>> GetAllSessionsAsync(CancellationToken ct = default);
+    }
+}
