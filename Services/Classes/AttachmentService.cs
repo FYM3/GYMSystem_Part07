@@ -82,5 +82,27 @@ namespace GYMSystem_Part07.Services.Classes
                 return false;
             }
         }
+
+        public (Stream stream, string contentType)? GetFile(string fileName, string folderName)
+        {
+            if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(folderName))
+                return null;
+
+            var fullPath = Path.Combine(GetFolderPath(folderName), Path.GetFileName(fileName));
+
+            if (!File.Exists(fullPath))
+                return null;
+
+            var ContentType = Path.GetExtension(fullPath).ToLowerInvariant() switch
+            {
+                ".jpg" or ".jpeg" => "image/jpeg",
+                ".png" => "image/png",
+                _ => "application/octet"
+            };
+
+            var Stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read);
+
+            return (Stream, ContentType);
+        }
     }
 }

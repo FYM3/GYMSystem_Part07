@@ -6,5 +6,7 @@
 
         bool Delete(string fileName, string folderName, CancellationToken ct = default);
 
+        (Stream stream, string contentType)? GetFile(string fileName, string folderName);
+
     }
 }

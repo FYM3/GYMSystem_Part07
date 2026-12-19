@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Delete member";
+    var defaultAvatar = Url.Content("~/images/default-avatar.png");
+    var avatarSrc = Url.Action("Picture", "Member", new { id = Model.Id }) ?? defaultAvatar;
 }
 
 <div class="card-r confirm-card">
@@ -10,7 +12,10 @@
     <p>Their profile, photo and membership history will be removed. This can't be undone.</p>
 
     <div class="confirm-summary">
-        <img class="avatar" src="~/images/default-avatar.png" />
+        <img class="avatar"
+             src="@avatarSrc"
+             onerror="this.onerror=null;this.src='@defaultAvatar';"
+             alt="@Model.Name" />
         <div>
             <div class="fw-800">@Model.Name</div>
             <div class="muted" style="font-size:13.5px">@Model.Email · @Model.Phone</div>

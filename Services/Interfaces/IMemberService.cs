@@ -17,5 +17,7 @@ namespace GYMSystem_Part07.Services.Interfaces
         Task<bool> UpdateMemberAsync(int Id, EditMemberViewModel model, CancellationToken ct = default);
 
         Task<bool> DeleteMemberAsync(int Id, CancellationToken ct = default);
+
+        Task<string?> GetMemberPhotoAsync(int id, CancellationToken ct = default);
     }
 }

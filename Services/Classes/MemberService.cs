@@ -12,18 +12,21 @@ namespace GYMSystem_Part07.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private readonly IGenericRepository<Member> _memberRepository;
+        private readonly IMemberRepository _memberRepository;
         private readonly IGenericRepository<MemberShip> memberShipRepository;
+        private readonly IGenericRepository<Plan> planRepository;
         private readonly IMapper _mapper;
         private readonly IAttachmentService attachmentService;
 
-        public MemberService(IGenericRepository<Member> memberRepository,
+        public MemberService(IMemberRepository memberRepository,
                              IGenericRepository<MemberShip> memberShipRepository,
+                             IGenericRepository<Plan> planRepository,
                              IMapper mapper,
                              IAttachmentService attachmentService)
         {
             this._memberRepository = memberRepository;
             this.memberShipRepository = memberShipRepository;
+            this.planRepository = planRepository;
             this._mapper = mapper;
             this.attachmentService = attachmentService;
         }
@@ -44,7 +47,31 @@ namespace GYMSystem_Part07.Services.Classes
             if (member == null)
                 return null;
 
-            var MemberVM = new MemberDetailsViewModel
+            var memberships = await memberShipRepository.GetAllAsync(ct);
+            var latestMembership = memberships
+                .Where(ms => ms.MemberId == id)
+                .OrderByDescending(ms => ms.EndDate)
+                .ThenByDescending(ms => ms.Id)
+                .FirstOrDefault();
+
+            var now = DateTime.Now;
+            string? status = null;
+            string? planName = null;
+
+            if (latestMembership is not null)
+            {
+                if (latestMembership.StartDate > now)
+                    status = "Upcoming";
+                else if (latestMembership.EndDate >= now)
+                    status = "Active";
+                else
+                    status = "Expired";
+
+                var plan = await planRepository.GetByIdAsync(latestMembership.PlanId, ct);
+                planName = plan?.Name;
+            }
+
+            return new MemberDetailsViewModel
             {
                 Id = member.Id,
                 Name = member.Name,
@@ -52,10 +79,12 @@ namespace GYMSystem_Part07.Services.Classes
                 Phone = member.Phone,
                 Gender = member.Gender.ToString(),
                 DateOfBirth = member.DateOfBirth.ToString("yyyy-MM-dd"),
-                Address = $"{member.Address.BuildingNumber} - {member.Address.Street} - {member.Address.City}"
+                Address = $"{member.Address.BuildingNumber} - {member.Address.Street} - {member.Address.City}",
+                PlanName = planName,
+                MembershipStatus = status,
+                MembershipStartDate = latestMembership?.StartDate.ToString("yyyy-MM-dd"),
+                MembershipEndDate = latestMembership?.EndDate.ToString("yyyy-MM-dd")
             };
-
-            return MemberVM;
         }
 
         public async Task<bool> AddMemberAsync(CreateMemberViewModel model, CancellationToken ct = default)
@@ -136,6 +165,11 @@ namespace GYMSystem_Part07.Services.Classes
                 attachmentService.Delete(photo, "MembersPhoto");
 
             return deleted;
+        }
+
+        public async Task<string?> GetMemberPhotoAsync(int id, CancellationToken ct = default)
+        {
+            return await _memberRepository.GetPhotoAsync(id, ct);
         }
     }
 }
