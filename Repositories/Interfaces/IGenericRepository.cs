@@ -18,5 +18,7 @@ namespace GYMSystem_Part07.Repositories.Interfaces
         Task<bool> AnyAsync(Expression<Func<IEntity, bool>> exp, CancellationToken ct = default);
 
         Task<IEntity?> GetFirstOrDefault(Expression<Func<IEntity, bool>> expression, CancellationToken ct = default);
+
+        Task<int> CountAsync(Expression<Func<IEntity, bool>>? exp, CancellationToken ct = default);
     }
 }

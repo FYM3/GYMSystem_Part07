@@ -35,6 +35,7 @@ namespace GYMSystem_Part07
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IAnalyticalService, AnalyticalService>();
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 

@@ -57,6 +57,12 @@ namespace GYMSystem_Part07.Repositories.Classes
             gymDBContext.Set<IEntity>().Remove(entity);
             return await SaveAsync(ct);
         }
+
+        public async Task<int> CountAsync(Expression<Func<IEntity, bool>>? exp, CancellationToken ct = default)
+        {
+            return exp is null ? await gymDBContext.Set<IEntity>().CountAsync(ct)
+                               : await gymDBContext.Set<IEntity>().CountAsync(exp, ct);
+        }
     }
 
 }
