@@ -82,5 +82,22 @@ namespace GYMSystem_Part07.Services.Classes
 
             return await memberShip.AddAsync(membership, ct) > 0;
         }
+
+        public async Task<bool> CancelMemberShipAsync(int membershipId, CancellationToken ct = default)
+        {
+            var member = await memberShip.GetFirstOrDefault(X => X.Id == membershipId && X.EndDate > DateTime.Now, ct);
+
+            if (member is null) return false;
+
+            if (member.StartDate > DateTime.Now)
+                return await memberShip.DeleteAsync(member ,ct) > 0;
+            else
+            {
+                member.EndDate = DateTime.Now;
+                member.UpdatedAt = DateTime.Now;
+
+                return await memberShip.UpdateAsync(ct) > 0;
+            }
+        }
     }
 }

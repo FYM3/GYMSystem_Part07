@@ -5,6 +5,6 @@ namespace GYMSystem_Part07.Repositories.Interfaces
 {
     public interface IMemberRepository : IGenericRepository<Member>
     {
-
+        Task<string?> GetPhotoAsync(int memberId, CancellationToken ct = default);
     }
 }

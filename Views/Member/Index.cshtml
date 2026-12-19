@@ -1,7 +1,8 @@
 ﻿@model IEnumerable<MemberViewModel>
 @{
     ViewData["Title"] = "Members";
-    var members = Model ?? Enumerable.Empty<MemberViewModel>();
+    var members = (Model ?? Enumerable.Empty<MemberViewModel>()).ToList();
+    var defaultAvatar = Url.Content("~/images/default-avatar.png");
 }
 
 @if (TempData["SuccessMessage"] is not null || TempData["ErrorMessage"] is not null)
@@ -29,7 +30,7 @@
 </div>
 
 <div class="card-r">
-    @if (!members.Any())
+    @if (members.Count == 0)
     {
         <div class="empty">
             <div class="empty-icon"><i class="bi bi-people"></i></div>
@@ -45,7 +46,7 @@
                 <i class="bi bi-search"></i>
                 <input type="search" placeholder="Search by name or phone" data-search="#members-body" aria-label="Search members" />
             </div>
-            <span class="count-pill">@members.Count() members</span>
+            <span class="count-pill">@members.Count members</span>
         </div>
         <div class="table-wrap">
             <table class="table-r">
@@ -60,10 +61,18 @@
                 <tbody id="members-body">
                     @foreach (var member in members)
                     {
+                        var hasPhoto = !string.IsNullOrWhiteSpace(member.Photo);
+                        var avatarSrc = hasPhoto
+                            ? Url.Action("Picture", "Member", new { id = member.Id })
+                            : defaultAvatar;
+
                         <tr data-search-item>
                             <td>
                                 <div class="person">
-                                    <img class="avatar" src="~/images/default-avatar.png" alt="" />
+                                    <img class="avatar"
+                                         src="@avatarSrc"
+                                         onerror="this.onerror=null;this.src='@defaultAvatar';"
+                                         alt="@member.Name" />
                                     <div>
                                         <a class="person-name" asp-action="Details" asp-route-id="@member.Id" asp-route-returnUrl="@Url.Action("Index", "Member")">@member.Name</a>
                                         <div class="person-meta">@member.Email</div>
